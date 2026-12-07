@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>嵌入内页 · embed-channel 六修复演示</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="embed-app">
+    <div class="embed-top">
+      <div>
+        <strong>嵌入内页（Embed / iframe）</strong>
+        <div class="kv">配置主题：<span id="cfg-theme-label">default</span> · configSeq=<span id="cfg-seq">0</span> · 登录态：<span id="auth-label">未知</span></div>
+      </div>
+      <div class="tabs" id="route-tabs">
+        <button type="button" data-route="/" class="active">首页 /</button>
+        <button type="button" data-route="/detail">详情 /detail</button>
+        <button type="button" data-route="/feed">动态 /feed（长）</button>
+      </div>
+    </div>
+
+    <section class="panel" style="margin-bottom:12px">
+      <div class="session-card">
+        <strong>独立会话：</strong>
+        <button id="btn-login" type="button">模拟登录（写入分区会话）</button>
+        <button id="btn-logout" class="ghost" type="button">登出</button>
+        <span class="kv" id="session-info">CookieGate: 第三方 Cookie 拦截中；会话存于分区 storage</span>
+      </div>
+    </section>
+
+    <!-- 路由内容容器：高度随路由变化，由 ResizeObserver + 变更阈值上报 -->
+    <main id="content"></main>
+
+    <section class="panel">
+      <h2>内页消息日志</h2>
+      <ul class="log" id="log" style="height:140px"></ul>
+    </section>
+  </div>
+
+  <script src="embed-channel.js"></script>
+  <script src="embed.js"></script>
+</body>
+</html>

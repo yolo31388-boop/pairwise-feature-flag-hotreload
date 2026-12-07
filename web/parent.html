@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>父页面 · embed-channel 六修复演示</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-head">
+      <div>
+        <h1>父页面（Host）· 父子 postMessage 可靠通道</h1>
+        <div class="subtitle">握手按就绪确认 · 来源白名单 · 消息最新覆盖 · 高度变更上报 · 独立会话 · 路由变化通知</div>
+      </div>
+      <span class="badge muted" id="ready-badge">等待内页 READY…</span>
+    </header>
+
+    <div class="grid">
+      <div>
+        <section class="panel">
+          <h2>① 配置下发（经握手通道，带序号 + ACK + 重发）</h2>
+          <div class="row">
+            <label class="field">主题
+              <select id="cfg-theme">
+                <option value="default">default（默认）</option>
+                <option value="light">light</option>
+                <option value="dark">dark</option>
+              </select>
+            </label>
+            <label class="field">强调色
+              <input id="cfg-accent" value="#2563eb" size="10" />
+            </label>
+            <label class="field">列表条数
+              <input id="cfg-pagesize" type="number" min="1" max="50" value="7" />
+            </label>
+          </div>
+          <div class="row">
+            <button id="btn-send" type="button">下发配置</button>
+            <button id="btn-burst" class="ghost" type="button">模拟 30 次高频尺寸（由内页路由/布局触发更真实）</button>
+          </div>
+          <p class="hint">内页 READY 前点击下发也不会丢：配置缓存在父页，READY 后自动补发。</p>
+        </section>
+
+        <section class="panel">
+          <h2>通道状态（父页视角，全部来自内页消息）</h2>
+          <div class="status-grid">
+            <div class="stat"><div class="k">childReady</div><div class="v" id="st-ready">false</div></div>
+            <div class="stat"><div class="k">appliedConfigSeq</div><div class="v" id="st-seq">0</div></div>
+            <div class="stat"><div class="k">iframeHeight(px)</div><div class="v" id="st-height">—</div></div>
+            <div class="stat"><div class="k">childRoute</div><div class="v" id="st-route">—</div></div>
+            <div class="stat"><div class="k">登录态(内页同步)</div><div class="v" id="st-auth">未知</div></div>
+            <div class="stat"><div class="k">拒收消息数</div><div class="v" id="st-rejected">0</div></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>消息日志</h2>
+          <ul class="log" id="log"></ul>
+        </section>
+      </div>
+
+      <div>
+        <section class="frame-shell">
+          <div class="frame-bar">
+            <span>iframe：<code id="frame-src-label">embed.html（挂载中…）</code></span>
+            <span style="flex:1"></span>
+            <span id="frame-height-label">高度由 HEIGHT_UPDATE 驱动</span>
+          </div>
+          <!-- 注意：src 由 parent.js 在通道监听器挂载之后设置，消除 READY 竞态 -->
+          <iframe id="embed-frame" title="嵌入内页" scrolling="no"></iframe>
+        </section>
+        <p class="hint">
+          跨域部署时：把 <code>parent.js</code> 中 <code>allowedOrigins / childOrigin</code>
+          改为内页真实来源（如 <code>https://embed.example.com</code>），白名单之外的消息一律拒收。
+          本演示为同源静态服务器，便于在一台机器上用 Headless Chrome 验证真实 postMessage。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="embed-channel.js"></script>
+  <script src="parent.js"></script>
+</body>
+</html>
